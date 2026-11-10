@@ -1,0 +1,89 @@
+<header class="app-header">
+  <nav class="navbar container-xl">
+    <a class="brand" href="#" (click)="$event.preventDefault(); activeTab.set('explore')">
+      <i class="bi bi-globe2"></i>
+      <span>Atlas<strong>Mundi</strong></span>
+    </a>
+
+    <button
+      type="button"
+      class="btn btn-icon"
+      (click)="toggleTheme()"
+      [attr.aria-label]="theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    >
+      <i class="bi" [class.bi-sun-fill]="theme() === 'dark'" [class.bi-moon-stars-fill]="theme() === 'light'"></i>
+    </button>
+  </nav>
+
+  <section class="hero container-xl">
+    <h1>Explorá los {{ data.countries().length || 250 }} países y territorios del mundo</h1>
+    <p class="lead">Datos geográficos, demográficos y económicos actualizados del Banco Mundial.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-value">{{ data.countries().length | number }}</span>
+        <span class="stat-label">países y territorios</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ data.worldPopulation() / 1e9 | number: '1.2-2' }} mil M</span>
+        <span class="stat-label">habitantes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ data.regions().length }}</span>
+        <span class="stat-label">regiones</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs-wrap">
+    <div class="tabs container-xl" role="tablist">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          role="tab"
+          class="tab"
+          [class.active]="activeTab() === tab.id"
+          [attr.aria-selected]="activeTab() === tab.id"
+          (click)="activeTab.set(tab.id)"
+        >
+          <i class="bi {{ tab.icon }}"></i>
+          <span>{{ tab.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="container-xl py-4">
+  @if (data.error()) {
+    <div class="state-box">
+      <i class="bi bi-cloud-slash"></i>
+      <p>No se pudieron cargar los datos de países.</p>
+      <button type="button" class="btn btn-primary" (click)="data.reload()">Reintentar</button>
+    </div>
+  } @else if (data.loading()) {
+    <div class="state-box">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p>Cargando el atlas…</p>
+    </div>
+  } @else {
+    @switch (activeTab()) {
+      @default {
+        <div class="state-box">
+          <i class="bi bi-tools"></i>
+          <p>Sección en construcción.</p>
+        </div>
+      }
+    }
+  }
+</main>
+
+<footer class="app-footer">
+  <div class="container-xl">
+    Datos: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> ·
+    <a href="https://data.worldbank.org/" target="_blank" rel="noopener">Banco Mundial</a>
+    @if (data.generatedAt()) {
+      · actualizados {{ data.generatedAt() }}
+    }
+  </div>
+</footer>
