@@ -44,6 +44,8 @@
           class="tab"
           [class.active]="activeTab() === tab.id"
           [attr.aria-selected]="activeTab() === tab.id"
+          [attr.aria-label]="tab.label"
+          [title]="tab.label"
           (click)="activeTab.set(tab.id)"
         >
           <i class="bi {{ tab.icon }}"></i>
@@ -72,6 +74,12 @@
       @case ('explore') {
         <app-explore (select)="selected.set($event)" />
       }
+      @case ('compare') {
+        <app-compare (select)="selected.set($event)" />
+      }
+      @case ('rankings') {
+        <app-rankings (select)="selected.set($event)" />
+      }
       @default {
         <div class="state-box">
           <i class="bi bi-tools"></i>
@@ -84,7 +92,9 @@
 
 @if (selected(); as country) {
   @defer (on immediate) {
-    <app-country-detail [country]="country" (close)="selected.set(null)" (selectCountry)="selected.set($event)" />
+    <app-country-detail [country]="country" (close)="selected.set(null)" (selectCountry)="selected.set($event)"
+      (compare)="addToCompare($event)"
+    />
   }
 }
 

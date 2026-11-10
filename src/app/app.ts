@@ -5,12 +5,14 @@ import { AppTab, Country, Theme } from './models/country';
 import { Explore } from './components/explore/explore';
 import { SkeletonCard } from './components/skeleton-card/skeleton-card';
 import { CountryDetail } from './components/country-detail/country-detail';
+import { Compare, CompareState } from './components/compare/compare';
+import { Rankings } from './components/rankings/rankings';
 
 const THEME_KEY = 'paises-theme';
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail],
+  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail, Compare, Rankings],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -42,6 +44,14 @@ export class App {
         /* almacenamiento no disponible */
       }
     });
+  }
+
+  private readonly compareState = inject(CompareState);
+
+  protected addToCompare(country: Country): void {
+    this.compareState.add(country.code);
+    this.selected.set(null);
+    this.activeTab.set('compare');
   }
 
   protected toggleTheme(): void {

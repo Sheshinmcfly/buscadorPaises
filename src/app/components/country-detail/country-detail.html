@@ -31,6 +31,9 @@
 
   <div class="content">
     <div class="badges">
+      <button type="button" class="btn btn-primary btn-sm compare-btn" (click)="compare.emit(c)">
+        <i class="bi bi-layout-split"></i> Comparar
+      </button>
       <span class="badge-soft">{{ c.independent ? 'País independiente' : 'Territorio dependiente' }}</span>
       @if (c.unMember) {
         <span class="badge-soft"><i class="bi bi-check2-circle"></i> Miembro de la ONU</span>

@@ -1,0 +1,90 @@
+<div class="controls">
+  <div class="metric-tabs" role="group" aria-label="Indicador del ranking">
+    @for (m of metrics; track m.id) {
+      <button
+        type="button"
+        class="metric-tab"
+        [class.active]="f.metric() === m.id"
+        [attr.aria-pressed]="f.metric() === m.id"
+        [attr.aria-label]="m.label"
+        [title]="m.label"
+        (click)="f.metric.set(m.id)"
+      >
+        <i class="bi {{ m.icon }}"></i>
+        <span>{{ m.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="filters">
+    <select class="form-select" aria-label="Región" (change)="f.region.set($any($event.target).value)">
+      <option value="" [selected]="!f.region()">Todo el mundo</option>
+      @for (r of data.regions(); track r) {
+        <option [value]="r" [selected]="f.region() === r">{{ r }}</option>
+      }
+    </select>
+
+    <div class="segmented" role="group" aria-label="Orden">
+      <button type="button" [class.active]="f.order() === 'desc'" (click)="f.order.set('desc')">
+        <i class="bi bi-sort-down"></i> Mayor
+      </button>
+      <button type="button" [class.active]="f.order() === 'asc'" (click)="f.order.set('asc')">
+        <i class="bi bi-sort-up"></i> Menor
+      </button>
+    </div>
+
+    <div class="form-check form-switch">
+      <input
+        id="only-independent"
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        [checked]="f.onlyIndependent()"
+        (change)="f.onlyIndependent.set($any($event.target).checked)"
+      />
+      <label class="form-check-label" for="only-independent">Solo países independientes</label>
+    </div>
+  </div>
+</div>
+
+<div class="summary">
+  <h2>
+    Top {{ ranking().length }} · {{ f.order() === 'desc' ? 'mayor' : 'menor' }} {{ current().label | lowercase }} en {{ scopeLabel() }}
+  </h2>
+  @if (average() !== null) {
+    <p>
+      Promedio entre {{ total() }} {{ total() === 1 ? 'país' : 'países' }} con datos:
+      <strong>{{ current().format(average()) }}</strong>
+    </p>
+  }
+</div>
+
+@if (ranking().length) {
+  <ol class="ranking">
+    @for (e of ranking(); track e.country.code) {
+      <li>
+        <button type="button" class="row-btn" (click)="select.emit(e.country)">
+          <span class="rank" [class.podium]="e.rank <= 3">{{ e.rank }}</span>
+          <img [src]="e.flag" alt="" loading="lazy" />
+          <span class="info">
+            <span class="name-line">
+              <span class="name">{{ e.country.name }}</span>
+              <span class="value">{{ e.text }}</span>
+            </span>
+            <span class="bar-track"><span class="bar" [style.width.%]="e.width"></span></span>
+          </span>
+        </button>
+      </li>
+    }
+  </ol>
+} @else {
+  <div class="empty">
+    <i class="bi bi-database-slash"></i>
+    <p>No hay datos de {{ current().label | lowercase }} para este filtro.</p>
+  </div>
+}
+
+<p class="note">
+  Datos del Banco Mundial (último año disponible por país). Los territorios dependientes se excluyen por defecto porque
+  distorsionan algunos indicadores, como la densidad.
+</p>

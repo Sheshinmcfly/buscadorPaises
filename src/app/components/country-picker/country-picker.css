@@ -1,0 +1,65 @@
+.picker {
+  position: relative;
+}
+
+.picker > i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+}
+
+input {
+  padding-left: 2.4rem;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+li.active {
+  background: var(--bs-tertiary-bg);
+}
+
+li img {
+  width: 1.6rem;
+  height: 1.1rem;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+li span {
+  flex: 1;
+  font-weight: 500;
+}
+
+li small {
+  color: var(--bs-secondary-color);
+}
+
+.no-results {
+  cursor: default;
+  color: var(--bs-secondary-color);
+}

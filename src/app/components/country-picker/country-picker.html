@@ -1,0 +1,42 @@
+<div class="picker">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input
+    type="text"
+    class="form-control"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="open() && suggestions().length > 0"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="open() && suggestions().length ? listId + '-' + active() : null"
+    [attr.aria-label]="placeholder()"
+    [placeholder]="placeholder()"
+    [value]="query()"
+    (input)="onInput(inputValue($event))"
+    (keydown)="onKeydown($event)"
+    (focus)="open.set(true)"
+    (blur)="onBlur()"
+  />
+
+  @if (open() && query().trim()) {
+    <ul class="suggestions" role="listbox" [id]="listId">
+      @for (s of suggestions(); track s.country.code; let i = $index) {
+        <li
+          role="option"
+          [id]="listId + '-' + i"
+          [class.active]="i === active()"
+          [attr.aria-selected]="i === active()"
+          (mousedown)="$event.preventDefault()"
+          (click)="choose(s.country)"
+          (mouseenter)="active.set(i)"
+        >
+          <img [src]="s.flag" alt="" />
+          <span>{{ s.country.name }}</span>
+          <small>{{ s.country.region }}</small>
+        </li>
+      } @empty {
+        <li class="no-results">Sin coincidencias</li>
+      }
+    </ul>
+  }
+</div>

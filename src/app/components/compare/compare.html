@@ -1,0 +1,103 @@
+<div class="head">
+  <div>
+    <h2>Comparar países</h2>
+    <p>Elegí hasta {{ slots().length }} países para verlos lado a lado.</p>
+  </div>
+  @if (filled().length) {
+    <button type="button" class="btn btn-link" (click)="state.clear()"><i class="bi bi-arrow-counterclockwise"></i> Vaciar</button>
+  }
+</div>
+
+<div class="slots">
+  @for (slot of slots(); track $index; let i = $index) {
+    <div class="slot slot-{{ i + 1 }}" [class.empty]="!slot">
+      @if (slot) {
+        <button type="button" class="remove" [attr.aria-label]="'Quitar ' + slot.country.name" (click)="state.set(i, null)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <img [src]="slot.flag" [alt]="'Bandera de ' + slot.country.name" />
+        <div class="slot-body">
+          <h3>{{ slot.country.name }}</h3>
+          <button type="button" class="btn btn-link btn-sm p-0" (click)="select.emit(slot.country)">Ver detalle</button>
+        </div>
+      } @else {
+        <div class="slot-empty">
+          <span class="slot-number">{{ i + 1 }}</span>
+          <app-country-picker
+            [placeholder]="'Agregar país ' + (i + 1)"
+            [exclude]="selectedCodes()"
+            (pick)="pick(i, $event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (filled().length === 0) {
+  <div class="presets">
+    <p>O empezá con una comparación sugerida:</p>
+    <div class="preset-list">
+      @for (p of presets; track p.label) {
+        <button type="button" class="preset" (click)="state.setAll(p.codes)">{{ p.label }}</button>
+      }
+    </div>
+  </div>
+} @else {
+  @if (sharedBorders().length) {
+    <div class="insight">
+      <i class="bi bi-signpost-split"></i>
+      Comparten frontera: {{ sharedBorders().join(' · ') }}
+    </div>
+  }
+
+  <section class="metrics">
+    @for (row of metricRows(); track row.metric.id) {
+      <article class="metric-card">
+        <h3><i class="bi {{ row.metric.icon }}"></i> {{ row.metric.label }}</h3>
+        @for (e of row.entries; track e.country.code) {
+          <div class="bar-row">
+            <div class="bar-label">
+              <span>{{ e.country.name }}</span>
+              <strong [class.max]="e.isMax">
+                {{ e.text }}
+                @if (e.isMax) {
+                  <i class="bi bi-caret-up-fill" title="Valor más alto"></i>
+                }
+              </strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar slot-{{ e.slot + 1 }}" [style.width.%]="e.width"></div>
+            </div>
+          </div>
+        }
+      </article>
+    }
+  </section>
+
+  <section class="general">
+    <h3>Datos generales</h3>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th scope="col"></th>
+            @for (f of filled(); track f.country.code) {
+              <th scope="col"><span class="dot slot-{{ f.slot + 1 }}"></span>{{ f.country.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of generalRows(); track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (v of row.values; track $index) {
+                <td>{{ v }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

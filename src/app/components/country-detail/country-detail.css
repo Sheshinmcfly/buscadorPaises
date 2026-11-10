@@ -127,6 +127,15 @@
   font-weight: 500;
 }
 
+.compare-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding-inline: 0.9rem;
+  color: var(--on-accent);
+}
+
 .chip-link {
   cursor: pointer;
   transition: border-color 0.15s;
