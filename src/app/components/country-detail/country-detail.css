@@ -220,7 +220,7 @@ h3 small {
 
 .segmented button.active {
   background: var(--accent);
-  color: #042f2e;
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -275,6 +275,11 @@ h3 small {
 
   .two-col {
     grid-template-columns: 1fr;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem 1rem;
   }
 
   .segmented {

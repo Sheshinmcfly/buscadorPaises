@@ -99,6 +99,12 @@ h3 {
   border-top: 1px solid var(--bs-border-color);
 }
 
+.mini-stats > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 dt {
   font-size: 0.72rem;
   font-weight: 500;

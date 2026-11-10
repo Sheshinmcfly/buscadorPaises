@@ -24,6 +24,12 @@
   min-width: 13rem;
 }
 
+.surprise {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -56,7 +62,7 @@
 .pill.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #042f2e;
+  color: var(--on-accent);
 }
 
 .subregion {

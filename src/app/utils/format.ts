@@ -1,6 +1,6 @@
 import { Country } from '../models/country';
 
-const compactFmt = new Intl.NumberFormat('es', { notation: 'compact', maximumFractionDigits: 1 });
+const compactFmt = new Intl.NumberFormat('es', { notation: 'compact', maximumSignificantDigits: 3 });
 const usdFmt = new Intl.NumberFormat('es', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 
 export const flagUrl = (code2: string, width: 160 | 320 | 640 = 320): string =>

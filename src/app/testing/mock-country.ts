@@ -20,7 +20,6 @@ export function mockCountry(overrides: Partial<Country> = {}): Country {
     unMember: true,
     tld: ['.cl'],
     callingCode: '+56',
-    flagEmoji: '🇨🇱',
     population: 19859921,
     populationYear: 2025,
     gdpPerCapita: 17995,

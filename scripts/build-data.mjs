@@ -143,7 +143,6 @@ const countries = raw
       unMember: c.unMember,
       tld: c.tld ?? [],
       callingCode: c.idd?.root ? c.idd.root + (c.idd.suffixes?.length === 1 ? c.idd.suffixes[0] : '') : '',
-      flagEmoji: c.flag,
       population: pop?.value ?? null,
       populationYear: pop?.year ?? null,
       gdpPerCapita: round(gdp?.value, 0),

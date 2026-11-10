@@ -2,6 +2,7 @@
 [data-bs-theme='light'] {
   --accent: #0d9488;
   --accent-strong: #0f766e;
+  --on-accent: #ffffff;
   --hero-bg: linear-gradient(160deg, #0f172a 0%, #134e4a 100%);
   --hero-text: #f8fafc;
   --hero-muted: #94a3b8;
@@ -21,6 +22,7 @@
 [data-bs-theme='dark'] {
   --accent: #2dd4bf;
   --accent-strong: #5eead4;
+  --on-accent: #042f2e;
   --hero-bg: linear-gradient(160deg, #020617 0%, #042f2e 100%);
   --hero-text: #f1f5f9;
   --hero-muted: #94a3b8;
@@ -50,6 +52,23 @@ body {
   --bs-btn-hover-border-color: var(--accent-strong);
   --bs-btn-active-bg: var(--accent-strong);
   --bs-btn-active-border-color: var(--accent-strong);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-link-color);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--bs-primary);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--accent-strong);
+  --bs-btn-active-border-color: var(--accent-strong);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
 }
 
 h1,

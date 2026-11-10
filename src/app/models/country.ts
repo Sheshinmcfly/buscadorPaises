@@ -23,7 +23,6 @@ export interface Country {
   unMember: boolean;
   tld: string[];
   callingCode: string;
-  flagEmoji: string;
   population: number | null;
   populationYear: number | null;
   gdpPerCapita: number | null;
