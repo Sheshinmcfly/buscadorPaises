@@ -1,0 +1,70 @@
+<section class="toolbar">
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="search"
+      class="form-control form-control-lg"
+      placeholder="Buscar por país o capital…"
+      aria-label="Buscar por país o capital"
+      [value]="f.query()"
+      (input)="f.query.set(inputValue($event))"
+    />
+  </div>
+
+  <select class="form-select form-select-lg sort" aria-label="Ordenar resultados" (change)="f.sort.set($any(inputValue($event)))">
+    @for (o of sortOptions; track o.id) {
+      <option [value]="o.id" [selected]="f.sort() === o.id">{{ o.label }}</option>
+    }
+  </select>
+
+  <button type="button" class="btn btn-outline-primary btn-lg surprise" (click)="surprise()">
+    <i class="bi bi-shuffle"></i> <span>Aleatorio</span>
+  </button>
+</section>
+
+<div class="filters">
+  <div class="pills" role="group" aria-label="Filtrar por región">
+    <button type="button" class="pill" [class.active]="!f.region()" (click)="f.setRegion('')">Todas</button>
+    @for (r of data.regions(); track r) {
+      <button type="button" class="pill" [class.active]="f.region() === r" (click)="f.setRegion(r)">{{ r }}</button>
+    }
+  </div>
+
+  @if (subregions().length > 1) {
+    <select class="form-select subregion" aria-label="Filtrar por subregión" (change)="f.subregion.set(inputValue($event))">
+      <option value="" [selected]="!f.subregion()">Todas las subregiones</option>
+      @for (s of subregions(); track s) {
+        <option [value]="s" [selected]="f.subregion() === s">{{ s }}</option>
+      }
+    </select>
+  }
+</div>
+
+<div class="results-bar">
+  <span>{{ results().length }} {{ results().length === 1 ? 'resultado' : 'resultados' }}</span>
+  @if (hasFilters()) {
+    <button type="button" class="btn btn-link btn-sm" (click)="f.reset()"><i class="bi bi-x-circle"></i> Limpiar filtros</button>
+  }
+</div>
+
+@if (results().length) {
+  <div class="grid">
+    @for (c of visible(); track c.code) {
+      <app-country-card [country]="c" (select)="select.emit($event)" />
+    }
+  </div>
+
+  @if (visible().length < results().length) {
+    <div class="text-center mt-4">
+      <button type="button" class="btn btn-outline-primary" (click)="showMore()">
+        Mostrar más <span class="text-body-secondary">({{ results().length - visible().length }} restantes)</span>
+      </button>
+    </div>
+  }
+} @else {
+  <div class="empty">
+    <i class="bi bi-binoculars"></i>
+    <p>No encontramos países que coincidan con «{{ f.query() }}».</p>
+    <button type="button" class="btn btn-primary" (click)="f.reset()">Limpiar filtros</button>
+  </div>
+}

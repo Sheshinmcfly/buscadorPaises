@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { App } from './app';
+import { mockCountry } from './testing/mock-country';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -31,13 +32,15 @@ describe('App', () => {
       .flush({
         generatedAt: '2026-11-09',
         countries: [
-          { code: 'CHL', name: 'Chile', region: 'América', population: 2e7 },
-          { code: 'JPN', name: 'Japón', region: 'Asia', population: 1.2e8 },
+          mockCountry(),
+          mockCountry({ code: 'JPN', code2: 'jp', name: 'Japón', region: 'Asia', capital: ['Tokio'] }),
         ],
       });
     await fixture.whenStable();
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('actualizados 2026-11-09');
     expect(text).toContain('regiones');
+    expect(text).toContain('Japón');
+    expect(text).toContain('2 resultados');
   });
 });

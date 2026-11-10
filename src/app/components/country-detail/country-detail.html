@@ -1,0 +1,126 @@
+@let c = country();
+<div class="backdrop" (click)="close.emit()"></div>
+
+<div #dialog class="dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
+  <header class="banner">
+    <img [src]="flag()" [alt]="'Bandera de ' + c.name" />
+    <div class="banner-shade"></div>
+
+    <div class="banner-actions">
+      <button
+        type="button"
+        class="round-btn"
+        [class.fav-active]="isFav()"
+        [attr.aria-pressed]="isFav()"
+        [attr.aria-label]="isFav() ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+        (click)="toggleFav()"
+      >
+        <i class="bi" [class.bi-heart-fill]="isFav()" [class.bi-heart]="!isFav()"></i>
+      </button>
+      <button type="button" class="round-btn" aria-label="Cerrar" (click)="close.emit()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="banner-text">
+      <span class="eyebrow">{{ c.flagEmoji }} {{ c.region }}</span>
+      <h2 id="detail-title">{{ c.name }}</h2>
+      <p>{{ c.officialName }}</p>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="badges">
+      <span class="badge-soft">{{ c.independent ? 'País independiente' : 'Territorio dependiente' }}</span>
+      @if (c.unMember) {
+        <span class="badge-soft"><i class="bi bi-check2-circle"></i> Miembro de la ONU</span>
+      }
+      @if (c.landlocked) {
+        <span class="badge-soft"><i class="bi bi-water"></i> Sin litoral</span>
+      }
+    </div>
+
+    <dl class="facts">
+      @for (fact of facts(); track fact.label) {
+        <div class="fact">
+          <dt><i class="bi {{ fact.icon }}"></i> {{ fact.label }}</dt>
+          <dd>
+            {{ fact.value }}
+            @if (fact.note) {
+              <small>{{ fact.note }}</small>
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+
+    <div class="two-col">
+      <section>
+        <h3>Idiomas</h3>
+        <div class="chips">
+          @for (lang of c.languages; track lang) {
+            <span class="chip">{{ lang }}</span>
+          } @empty {
+            <span class="text-body-secondary">Sin datos</span>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h3>Monedas</h3>
+        <div class="chips">
+          @for (cur of c.currencies; track cur.code) {
+            <span class="chip">
+              <strong>{{ cur.symbol || cur.code }}</strong> {{ cur.name }}
+            </span>
+          } @empty {
+            <span class="text-body-secondary">Sin datos</span>
+          }
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h3>Países limítrofes <small>({{ borders().length }})</small></h3>
+      @if (borders().length) {
+        <div class="chips">
+          @for (b of borders(); track b.country.code) {
+            <button type="button" class="chip chip-link" (click)="selectCountry.emit(b.country)">
+              <img [src]="b.flag" alt="" loading="lazy" />
+              {{ b.country.name }}
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="text-body-secondary mb-0">
+          {{ c.landlocked ? 'Sin fronteras registradas.' : 'Sin fronteras terrestres: es un país insular o costero aislado.' }}
+        </p>
+      }
+    </section>
+
+    <section>
+      <div class="history-head">
+        <h3>Evolución histórica</h3>
+        <div class="segmented" role="group" aria-label="Indicador del gráfico">
+          @for (m of metrics; track m.id) {
+            <button type="button" [class.active]="metric() === m.id" (click)="metric.set(m.id)">{{ m.label }}</button>
+          }
+        </div>
+      </div>
+
+      @if (history.isLoading()) {
+        <div class="chart-state"><div class="spinner-border spinner-border-sm text-primary"></div> Cargando serie del Banco Mundial…</div>
+      } @else if (history.error()) {
+        <div class="chart-state">
+          <i class="bi bi-cloud-slash"></i> No se pudo conectar con el Banco Mundial.
+          <button type="button" class="btn btn-link btn-sm" (click)="history.reload()">Reintentar</button>
+        </div>
+      } @else if (hasMetric()) {
+        <app-history-chart [points]="history.value()" [metric]="metric()" />
+        <p class="source">Fuente: Banco Mundial, {{ history.value()[0].year }}–{{ history.value()[history.value().length - 1].year }}</p>
+      } @else {
+        <div class="chart-state"><i class="bi bi-database-slash"></i> El Banco Mundial no publica este indicador para {{ c.name }}.</div>
+      }
+    </section>
+  </div>
+</div>

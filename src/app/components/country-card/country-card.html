@@ -1,0 +1,41 @@
+@let c = country();
+<article
+  class="country-card"
+  tabindex="0"
+  role="button"
+  [attr.aria-label]="'Ver detalle de ' + c.name"
+  (click)="select.emit(c)"
+  (keydown.enter)="select.emit(c)"
+>
+  <div class="flag-wrap">
+    <img [src]="flag()" [alt]="'Bandera de ' + c.name" loading="lazy" decoding="async" />
+  </div>
+
+  <button
+    type="button"
+    class="fav-btn"
+    [class.active]="isFav()"
+    [attr.aria-pressed]="isFav()"
+    [attr.aria-label]="isFav() ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+    (click)="toggleFav($event)"
+  >
+    <i class="bi" [class.bi-heart-fill]="isFav()" [class.bi-heart]="!isFav()"></i>
+  </button>
+
+  <div class="body">
+    <span class="region">{{ c.region }}</span>
+    <h3>{{ c.name }}</h3>
+    <p class="capital"><i class="bi bi-geo-alt"></i> {{ c.capital[0] ?? 'Sin capital' }}</p>
+
+    <dl class="mini-stats">
+      <div>
+        <dt>Población</dt>
+        <dd>{{ compact(c.population) }}</dd>
+      </div>
+      <div>
+        <dt>Superficie</dt>
+        <dd>{{ compact(c.area) }} km²</dd>
+      </div>
+    </dl>
+  </div>
+</article>

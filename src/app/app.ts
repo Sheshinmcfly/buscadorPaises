@@ -1,13 +1,16 @@
 import { Component, DOCUMENT, effect, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { CountriesService } from './services/countries.service';
-import { AppTab, Theme } from './models/country';
+import { AppTab, Country, Theme } from './models/country';
+import { Explore } from './components/explore/explore';
+import { SkeletonCard } from './components/skeleton-card/skeleton-card';
+import { CountryDetail } from './components/country-detail/country-detail';
 
 const THEME_KEY = 'paises-theme';
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -17,6 +20,8 @@ export class App {
 
   protected readonly theme = signal<Theme>(this.initialTheme());
   protected readonly activeTab = signal<AppTab>('explore');
+  protected readonly selected = signal<Country | null>(null);
+  protected readonly skeletons = Array.from({ length: 12 }, (_, i) => i);
 
   protected readonly tabs: { id: AppTab; label: string; icon: string }[] = [
     { id: 'explore', label: 'Explorar', icon: 'bi-compass' },

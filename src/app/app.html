@@ -62,12 +62,16 @@
       <button type="button" class="btn btn-primary" (click)="data.reload()">Reintentar</button>
     </div>
   } @else if (data.loading()) {
-    <div class="state-box">
-      <div class="spinner-border text-primary" role="status"></div>
-      <p>Cargando el atlas…</p>
+    <div class="skeleton-grid" aria-busy="true" aria-label="Cargando países">
+      @for (i of skeletons; track i) {
+        <app-skeleton-card />
+      }
     </div>
   } @else {
     @switch (activeTab()) {
+      @case ('explore') {
+        <app-explore (select)="selected.set($event)" />
+      }
       @default {
         <div class="state-box">
           <i class="bi bi-tools"></i>
@@ -77,6 +81,12 @@
     }
   }
 </main>
+
+@if (selected(); as country) {
+  @defer (on immediate) {
+    <app-country-detail [country]="country" (close)="selected.set(null)" (selectCountry)="selected.set($event)" />
+  }
+}
 
 <footer class="app-footer">
   <div class="container-xl">
