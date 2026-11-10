@@ -9,6 +9,7 @@ import { Compare, CompareState } from './components/compare/compare';
 import { Rankings } from './components/rankings/rankings';
 import { WorldMap } from './components/world-map/world-map';
 import { Favorites } from './components/favorites/favorites';
+import { Quiz } from './components/quiz/quiz';
 import { FavoritesService } from './services/favorites.service';
 import { MapState } from './services/map-state';
 
@@ -16,7 +17,7 @@ const THEME_KEY = 'paises-theme';
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail, Compare, Rankings, WorldMap, Favorites],
+  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail, Compare, Rankings, WorldMap, Favorites, Quiz],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

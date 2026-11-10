@@ -1,0 +1,175 @@
+@switch (phase()) {
+  @case ('setup') {
+    <section class="setup">
+      <div class="setup-icon"><i class="bi bi-flag-fill"></i></div>
+      <h2>Adivina la bandera</h2>
+      <p class="lead-text">{{ rounds }} preguntas · bonus por racha de aciertos</p>
+
+      <div class="records">
+        <div><i class="bi bi-trophy-fill"></i> Récord <strong>{{ records.records().bestScore }}</strong> pts</div>
+        <div><i class="bi bi-fire"></i> Mejor racha <strong>{{ records.records().bestStreak }}</strong></div>
+      </div>
+
+      <div class="options-panel">
+        <fieldset>
+          <legend>Modo</legend>
+          <div class="mode-grid">
+            <button type="button" class="mode" [class.active]="mode() === 'flag-to-name'" (click)="mode.set('flag-to-name')">
+              <i class="bi bi-flag"></i>
+              <strong>Bandera → país</strong>
+              <span>Ves la bandera y elegís el nombre</span>
+            </button>
+            <button type="button" class="mode" [class.active]="mode() === 'name-to-flag'" (click)="mode.set('name-to-flag')">
+              <i class="bi bi-fonts"></i>
+              <strong>País → bandera</strong>
+              <span>Ves el nombre y elegís la bandera</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="setup-filters">
+          <select class="form-select" aria-label="Región del quiz" (change)="region.set($any($event.target).value)">
+            <option value="" [selected]="!region()">Todo el mundo</option>
+            @for (r of data.regions(); track r) {
+              <option [value]="r" [selected]="region() === r">{{ r }}</option>
+            }
+          </select>
+          <div class="form-check form-switch">
+            <input
+              id="quiz-independent"
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              [checked]="onlyIndependent()"
+              (change)="onlyIndependent.set($any($event.target).checked)"
+            />
+            <label class="form-check-label" for="quiz-independent">Solo países independientes</label>
+          </div>
+        </div>
+        <p class="pool">{{ pool().length }} países en juego</p>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-lg start" [disabled]="pool().length < 4" (click)="start()">
+        <i class="bi bi-play-fill"></i> Empezar
+      </button>
+      @if (pool().length < 4) {
+        <p class="text-body-secondary small">Se necesitan al menos 4 países con este filtro.</p>
+      }
+    </section>
+  }
+
+  @case ('playing') {
+    @if (current(); as q) {
+      <section class="game">
+        <div class="hud">
+          <span>Pregunta <strong>{{ index() + 1 }}</strong>/{{ total() }}</span>
+          <span class="streak" [class.hot]="streak() >= 3"><i class="bi bi-fire"></i> {{ streak() }}</span>
+          <span><strong>{{ score() }}</strong> pts</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" [style.width.%]="progress()"></div></div>
+
+        @if (mode() === 'flag-to-name') {
+          <div class="prompt">
+            <img class="big-flag" [src]="flag()" alt="Bandera a adivinar" />
+            <p>¿De qué país es esta bandera?</p>
+          </div>
+          <div class="answers names">
+            @for (o of options(); track o.country.code) {
+              <button type="button" class="answer {{ o.state }}" [disabled]="answered()" (click)="answer(o.country)">
+                <kbd>{{ o.key }}</kbd>
+                <span>{{ o.country.name }}</span>
+                @if (o.state === 'correct') {
+                  <i class="bi bi-check-circle-fill"></i>
+                } @else if (o.state === 'wrong') {
+                  <i class="bi bi-x-circle-fill"></i>
+                }
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="prompt">
+            <h2 class="country-name">{{ q.answer.name }}</h2>
+            <p>¿Cuál es su bandera?</p>
+          </div>
+          <div class="answers flags">
+            @for (o of options(); track o.country.code) {
+              <button
+                type="button"
+                class="answer flag-answer {{ o.state }}"
+                [disabled]="answered()"
+                [attr.aria-label]="answered() ? 'Bandera de ' + o.country.name : 'Bandera opción ' + o.key"
+                (click)="answer(o.country)"
+              >
+                <img [src]="o.flag" alt="" />
+                <kbd>{{ o.key }}</kbd>
+                @if (answered()) {
+                  <span class="flag-caption">{{ o.country.name }}</span>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        <div class="feedback" aria-live="polite">
+          @if (answered()) {
+            @if (chosen() === q.answer.code) {
+              <p class="ok"><i class="bi bi-check-circle-fill"></i> ¡Correcto! +{{ lastPoints() }} pts</p>
+            } @else {
+              <p class="ko"><i class="bi bi-x-circle-fill"></i> Era <strong>{{ q.answer.name }}</strong></p>
+            }
+            <p class="fact">
+              Capital: {{ q.answer.capital[0] ?? 'sin capital' }} · {{ q.answer.subregion || q.answer.region }} ·
+              <button type="button" class="btn btn-link btn-sm p-0 align-baseline" (click)="select.emit(q.answer)">Ver detalle</button>
+            </p>
+            <button type="button" class="btn btn-primary next" (click)="next()">
+              {{ index() + 1 < total() ? 'Siguiente' : 'Ver resultado' }} <i class="bi bi-arrow-right"></i>
+            </button>
+            <p class="hint">o presioná Enter</p>
+          } @else {
+            <p class="hint">Elegí con el mouse o con las teclas 1–4</p>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  @case ('finished') {
+    <section class="result">
+      @if (newRecord()) {
+        <span class="record-badge"><i class="bi bi-trophy-fill"></i> ¡Nuevo récord!</span>
+      }
+      <h2>{{ score() }} puntos</h2>
+      <p class="lead-text">
+        {{ correctCount() }} de {{ total() }} correctas · mejor racha {{ maxStreak() }}
+      </p>
+
+      <div class="score-ring" [style.--pct]="accuracy()" role="img" [attr.aria-label]="accuracy() + '% de aciertos'">
+        <span>{{ accuracy() }}%</span>
+      </div>
+
+      @if (misses().length) {
+        <div class="misses">
+          <h3>Para repasar</h3>
+          <ul>
+            @for (m of misses(); track m.answer.code) {
+              <li>
+                <button type="button" (click)="select.emit(m.answer)">
+                  <img [src]="flagOf(m.answer)" alt="" />
+                  <span><strong>{{ m.answer.name }}</strong> <small>(elegiste {{ m.picked.name }})</small></span>
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="perfect"><i class="bi bi-stars"></i> ¡Ronda perfecta!</p>
+      }
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary btn-lg" (click)="start()"><i class="bi bi-arrow-repeat"></i> Jugar de nuevo</button>
+        <button type="button" class="btn btn-outline-primary btn-lg" (click)="phase.set('setup')">Cambiar modo</button>
+      </div>
+    </section>
+  }
+}

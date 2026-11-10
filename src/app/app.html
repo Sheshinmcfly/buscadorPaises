@@ -97,11 +97,8 @@
           (compare)="compareCodes($event)"
         />
       }
-      @default {
-        <div class="state-box">
-          <i class="bi bi-tools"></i>
-          <p>Sección en construcción.</p>
-        </div>
+      @case ('quiz') {
+        <app-quiz (select)="selected.set($event)" />
       }
     }
   }
