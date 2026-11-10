@@ -1,0 +1,88 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.toolbar h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.toolbar p {
+  margin: 0.25rem 0 0;
+  color: var(--bs-secondary-color);
+}
+
+.toolbar .form-select {
+  width: auto;
+  min-width: 13rem;
+}
+
+.map-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--bs-border-color);
+  box-shadow: var(--card-shadow);
+}
+
+.map {
+  height: min(65vh, 560px);
+  background: var(--bs-tertiary-bg);
+}
+
+/* OSM no publica teselas oscuras: se invierten para acompañar el tema. */
+.map.dark ::ng-deep .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--bs-secondary-color);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.swatch.no-data {
+  background: #94a3b8;
+  opacity: 0.4;
+}
+
+@media (max-width: 767.98px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar .form-select {
+    width: 100%;
+  }
+
+  .map {
+    height: 55vh;
+  }
+}

@@ -1,0 +1,24 @@
+<div class="toolbar">
+  <div>
+    <h2>Mapa mundial</h2>
+    <p>
+      Tamaño de cada burbuja: <strong>{{ current().label }}</strong>. Hacé clic en un país para ver su detalle.
+    </p>
+  </div>
+  <select class="form-select" aria-label="Indicador del mapa" (change)="state.metric.set($any($event.target).value)">
+    @for (m of metrics; track m.id) {
+      <option [value]="m.id" [selected]="state.metric() === m.id">{{ m.label }}</option>
+    }
+  </select>
+</div>
+
+<div class="map-frame">
+  <div #map class="map" [class.dark]="theme() === 'dark'" role="region" aria-label="Mapa mundial interactivo"></div>
+</div>
+
+<ul class="legend" aria-label="Regiones">
+  @for (r of regions; track r.name) {
+    <li><span class="swatch" [style.background]="r.color"></span>{{ r.name }}</li>
+  }
+  <li><span class="swatch no-data"></span>Sin datos</li>
+</ul>

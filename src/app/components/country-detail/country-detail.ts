@@ -38,6 +38,7 @@ export class CountryDetail {
   readonly close = output<void>();
   readonly selectCountry = output<Country>();
   readonly compare = output<Country>();
+  readonly showOnMap = output<Country>();
 
   private readonly data = inject(CountriesService);
   protected readonly favs = inject(FavoritesService);

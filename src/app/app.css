@@ -118,6 +118,18 @@
   color: var(--hero-text);
 }
 
+.count {
+  min-width: 1.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #fb7185;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3rem;
+  text-align: center;
+}
+
 .tab.active {
   color: var(--hero-text);
   border-bottom-color: var(--accent);

@@ -7,12 +7,16 @@ import { SkeletonCard } from './components/skeleton-card/skeleton-card';
 import { CountryDetail } from './components/country-detail/country-detail';
 import { Compare, CompareState } from './components/compare/compare';
 import { Rankings } from './components/rankings/rankings';
+import { WorldMap } from './components/world-map/world-map';
+import { Favorites } from './components/favorites/favorites';
+import { FavoritesService } from './services/favorites.service';
+import { MapState } from './services/map-state';
 
 const THEME_KEY = 'paises-theme';
 
 @Component({
   selector: 'app-root',
-  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail, Compare, Rankings],
+  imports: [DecimalPipe, Explore, SkeletonCard, CountryDetail, Compare, Rankings, WorldMap, Favorites],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -46,12 +50,25 @@ export class App {
     });
   }
 
+  protected readonly favs = inject(FavoritesService);
   private readonly compareState = inject(CompareState);
+  private readonly mapState = inject(MapState);
 
   protected addToCompare(country: Country): void {
     this.compareState.add(country.code);
     this.selected.set(null);
     this.activeTab.set('compare');
+  }
+
+  protected compareCodes(codes: string[]): void {
+    this.compareState.setAll(codes);
+    this.activeTab.set('compare');
+  }
+
+  protected showOnMap(country: Country): void {
+    this.mapState.focusCode.set(country.code);
+    this.selected.set(null);
+    this.activeTab.set('map');
   }
 
   protected toggleTheme(): void {

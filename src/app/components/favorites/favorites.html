@@ -1,0 +1,51 @@
+@if (countries().length) {
+  <div class="head">
+    <div>
+      <h2>Tus favoritos</h2>
+      <dl class="stats">
+        @for (s of stats(); track s.label) {
+          <div>
+            <dt>{{ s.label }}</dt>
+            <dd>{{ s.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="actions">
+      @if (countries().length > 1) {
+        <button type="button" class="btn btn-primary" (click)="compareFirst()">
+          <i class="bi bi-layout-split"></i>
+          {{ countries().length > compareSlots ? 'Comparar los primeros ' + compareSlots : 'Comparar' }}
+        </button>
+      }
+
+      @if (confirmingClear()) {
+        <span class="confirm">
+          ¿Vaciar la lista?
+          <button type="button" class="btn btn-sm btn-danger" (click)="clear()">Sí, vaciar</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="confirmingClear.set(false)">Cancelar</button>
+        </span>
+      } @else {
+        <button type="button" class="btn btn-outline-secondary" (click)="confirmingClear.set(true)">
+          <i class="bi bi-trash3"></i> Vaciar
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="grid">
+    @for (c of countries(); track c.code) {
+      <app-country-card [country]="c" (select)="select.emit($event)" />
+    }
+  </div>
+} @else {
+  <div class="empty">
+    <div class="empty-icon"><i class="bi bi-heart"></i></div>
+    <h2>Todavía no tenés favoritos</h2>
+    <p>Tocá el corazón en cualquier país para guardarlo acá. Se mantienen aunque cierres el navegador.</p>
+    <button type="button" class="btn btn-primary" (click)="explore.emit()">
+      <i class="bi bi-compass"></i> Explorar países
+    </button>
+  </div>
+}

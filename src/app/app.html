@@ -50,6 +50,9 @@
         >
           <i class="bi {{ tab.icon }}"></i>
           <span>{{ tab.label }}</span>
+          @if (tab.id === 'favorites' && favs.count()) {
+            <span class="count" aria-hidden="true">{{ favs.count() }}</span>
+          }
         </button>
       }
     </div>
@@ -80,6 +83,20 @@
       @case ('rankings') {
         <app-rankings (select)="selected.set($event)" />
       }
+      @case ('map') {
+        @defer (on immediate) {
+          <app-world-map [theme]="theme()" (select)="selected.set($event)" />
+        } @placeholder {
+          <div class="state-box"><div class="spinner-border text-primary" role="status"></div><p>Cargando mapa…</p></div>
+        }
+      }
+      @case ('favorites') {
+        <app-favorites
+          (select)="selected.set($event)"
+          (explore)="activeTab.set('explore')"
+          (compare)="compareCodes($event)"
+        />
+      }
       @default {
         <div class="state-box">
           <i class="bi bi-tools"></i>
@@ -94,6 +111,7 @@
   @defer (on immediate) {
     <app-country-detail [country]="country" (close)="selected.set(null)" (selectCountry)="selected.set($event)"
       (compare)="addToCompare($event)"
+      (showOnMap)="showOnMap($event)"
     />
   }
 }
