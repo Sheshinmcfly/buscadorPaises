@@ -20,6 +20,11 @@ Atlas interactivo de los 250 países y territorios del mundo, hecho con **Angula
 
 Además: tema claro/oscuro persistente, diseño responsive (en móvil el detalle se abre como hoja inferior), skeleton loaders y soporte de `prefers-reduced-motion`.
 
+**Links compartibles.** La URL refleja la tab, el país abierto y los países comparados, y el botón "atrás" del navegador funciona como se espera. Por ejemplo:
+
+- [`?tab=comparar&paises=CHL,ARG,PER`](https://victorious-pond-0fe11980f.6.azurestaticapps.net/?tab=comparar&paises=CHL,ARG,PER) abre esa comparación.
+- [`?pais=JPN`](https://victorious-pond-0fe11980f.6.azurestaticapps.net/?pais=JPN) abre el detalle de Japón.
+
 ## Capturas
 
 | Detalle del país | Evolución histórica |
@@ -44,7 +49,7 @@ Además: tema claro/oscuro persistente, diseño responsive (en móvil el detalle
 
 **Datos propios en vez de depender de una API frágil.** La versión original (2022) consumía REST Countries v2. Esa API dio de baja las versiones 1 a 4 y la v5 exige una API key, que en una app solo frontend quedaría expuesta. Ahora `scripts/build-data.mjs` genera un `countries.json` estático (≈150 KB) combinando el dataset abierto [mledoze/countries](https://github.com/mledoze/countries) con los últimos indicadores del Banco Mundial, y traduce capitales, idiomas y monedas al español. En tiempo de ejecución solo se consulta al Banco Mundial para la serie histórica del detalle, con manejo de error y reintento.
 
-**Estado con Signals, sin librerías de estado.** Cada feature tiene su servicio raíz con signals (`ExploreFilters`, `CompareState`, `RankingsFilters`, `MapState`, `FavoritesService`, `QuizRecords`), así los filtros y selecciones sobreviven al cambiar de tab. Los datos derivados son `computed`.
+**Estado con Signals, sin librerías de estado.** Cada feature tiene su servicio raíz con signals (`ExploreFilters`, `CompareState`, `RankingsFilters`, `MapState`, `FavoritesService`, `QuizRecords`), así los filtros y selecciones sobreviven al cambiar de tab. Los datos derivados son `computed`. La URL se sincroniza con un `computed` y la History API, sin necesidad del router: abrir un detalle o cambiar de tab agrega una entrada al historial, y navegar dentro del detalle solo la reemplaza.
 
 **Carga diferida de lo pesado.** Chart.js y Leaflet viven en chunks `@defer`: se descargan recién al abrir un detalle o el mapa. La carga inicial transfiere unos 112 KB.
 
@@ -66,7 +71,7 @@ npm run data       # regenera public/data/countries.json con datos frescos
 
 ## Despliegue
 
-Publicado en **Azure Static Web Apps** (plan Free). Cada push ejecuta el pipeline de Azure DevOps definido en `azure-pipelines.yml`: instala dependencias, corre los tests y hace el build; si el push es a `main` y todo pasa, despliega la nueva versión automáticamente. Los headers de seguridad (CSP incluida) y la caché se configuran en `public/staticwebapp.config.json`.
+Publicado en **Azure Static Web Apps** (plan Free). Cada push ejecuta el pipeline de Azure DevOps definido en `azure-pipelines.yml`: instala dependencias, corre los tests, regenera el dataset con los últimos datos del Banco Mundial y hace el build; si el push es a `main` y todo pasa, despliega la nueva versión automáticamente. Además corre solo el día 1 de cada mes para mantener los datos al día. Si las APIs externas fallan o responden incompletas, el build usa el dataset del repo. Los headers de seguridad (CSP incluida) y la caché se configuran en `public/staticwebapp.config.json`.
 
 ## Estructura
 

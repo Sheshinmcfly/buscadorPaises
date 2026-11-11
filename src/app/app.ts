@@ -1,4 +1,4 @@
-import { Component, DOCUMENT, effect, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { CountriesService } from './services/countries.service';
 import { AppTab, Country, Theme } from './models/country';
@@ -12,6 +12,7 @@ import { Favorites } from './components/favorites/favorites';
 import { Quiz } from './components/quiz/quiz';
 import { FavoritesService } from './services/favorites.service';
 import { MapState } from './services/map-state';
+import { buildUrl, parseUrl } from './utils/url-state';
 
 const THEME_KEY = 'paises-theme';
 
@@ -24,11 +25,25 @@ const THEME_KEY = 'paises-theme';
 export class App {
   private readonly doc = inject(DOCUMENT);
   protected readonly data = inject(CountriesService);
+  protected readonly favs = inject(FavoritesService);
+  private readonly compareState = inject(CompareState);
+  private readonly mapState = inject(MapState);
 
   protected readonly theme = signal<Theme>(this.initialTheme());
   protected readonly activeTab = signal<AppTab>('explore');
   protected readonly selected = signal<Country | null>(null);
   protected readonly skeletons = Array.from({ length: 12 }, (_, i) => i);
+
+  // Código de país pedido por la URL que todavía no se pudo resolver porque el dataset no terminó de cargar.
+  private readonly pendingCode = signal<string | null>(null);
+
+  private readonly url = computed(() =>
+    buildUrl({
+      tab: this.activeTab(),
+      pais: this.selected()?.code ?? this.pendingCode(),
+      paises: this.compareState.codes().filter((c): c is string => !!c),
+    }),
+  );
 
   protected readonly tabs: { id: AppTab; label: string; icon: string }[] = [
     { id: 'explore', label: 'Explorar', icon: 'bi-compass' },
@@ -49,11 +64,24 @@ export class App {
         /* almacenamiento no disponible */
       }
     });
-  }
 
-  protected readonly favs = inject(FavoritesService);
-  private readonly compareState = inject(CompareState);
-  private readonly mapState = inject(MapState);
+    this.applyUrlState();
+    const onPopState = () => this.applyUrlState();
+    window.addEventListener('popstate', onPopState);
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('popstate', onPopState));
+
+    effect(() => {
+      const code = this.pendingCode();
+      if (!code || this.data.loading()) return;
+      this.selected.set(this.data.get(code) ?? null);
+      this.pendingCode.set(null);
+    });
+
+    effect(() => {
+      const next = this.url();
+      untracked(() => this.writeUrl(next));
+    });
+  }
 
   protected addToCompare(country: Country): void {
     this.compareState.add(country.code);
@@ -74,6 +102,40 @@ export class App {
 
   protected toggleTheme(): void {
     this.theme.update((t) => (t === 'dark' ? 'light' : 'dark'));
+  }
+
+  private applyUrlState(): void {
+    const state = parseUrl(location.search);
+    this.activeTab.set(state.tab);
+    if (state.paises.length) this.compareState.setAll(state.paises);
+    if (state.pais) {
+      const country = this.data.loading() ? undefined : this.data.get(state.pais);
+      if (country) this.selected.set(country);
+      else this.pendingCode.set(state.pais);
+    } else {
+      this.selected.set(null);
+      this.pendingCode.set(null);
+    }
+  }
+
+  // Cambiar de tab o abrir un detalle agrega una entrada al historial (así "atrás" lo deshace).
+  // Navegar entre países dentro del modal o cambiar la comparación solo reemplaza la URL actual,
+  // para que cerrar el modal vuelva a donde estaba antes de abrirlo.
+  private writeUrl(next: string): void {
+    const current = location.pathname + location.search;
+    if (next === current) return;
+
+    const prev = parseUrl(location.search);
+    const target = parseUrl(new URL(next, location.origin).search);
+    const closingOwnModal = prev.pais && !target.pais && prev.tab === target.tab && history.state?.modal;
+
+    if (closingOwnModal) {
+      history.back();
+    } else if (prev.tab !== target.tab || (!prev.pais && target.pais)) {
+      history.pushState({ modal: !!target.pais }, '', next);
+    } else {
+      history.replaceState(history.state, '', next);
+    }
   }
 
   private initialTheme(): Theme {

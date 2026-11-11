@@ -17,6 +17,21 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('abre la tab y el país indicados en la URL', () => {
+    history.replaceState(null, '', '/?tab=rankings&pais=JPN');
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne('data/countries.json')
+      .flush({ generatedAt: '2026-11-10', countries: [mockCountry({ code: 'JPN', code2: 'jp', name: 'Japón' })] });
+    // No se espera whenStable: el modal abierto pide la serie del Banco Mundial y queda pendiente.
+    TestBed.tick();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.tab.active')?.getAttribute('aria-label')).toBe('Rankings');
+    expect(location.search).toBe('?tab=rankings&pais=JPN');
+    history.replaceState(null, '', '/');
+  });
+
   it('renderiza las 6 tabs', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();

@@ -153,11 +153,16 @@ const countries = raw
   })
   .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 
+// Una respuesta parcial de las APIs no debe pisar un dataset bueno: se aborta sin escribir.
+const withPopulation = countries.filter((c) => c.population != null).length;
+if (countries.length < 240 || withPopulation < 200) {
+  throw new Error(`Dataset incompleto (${countries.length} países, ${withPopulation} con población): no se escribe.`);
+}
+
 await mkdir(new URL('../public/data/', import.meta.url), { recursive: true });
 await writeFile(
   new URL('../public/data/countries.json', import.meta.url),
   JSON.stringify({ generatedAt: new Date().toISOString().slice(0, 10), countries }),
 );
 
-const withPop = countries.filter((c) => c.population != null).length;
-console.log(`countries.json: ${countries.length} países · ${withPop} con población · ${countries.filter((c) => c.gdpPerCapita != null).length} con PIB`);
+console.log(`countries.json: ${countries.length} países · ${withPopulation} con población · ${countries.filter((c) => c.gdpPerCapita != null).length} con PIB`);

@@ -7,6 +7,14 @@ pr:
   branches:
     include: ['main']
 
+# Redespliegue mensual con datos frescos del Banco Mundial (día 1, 07:00 UTC = 04:00 en Chile).
+schedules:
+  - cron: '0 7 1 * *'
+    displayName: Actualización mensual de datos
+    branches:
+      include: ['main']
+    always: true
+
 pool:
   vmImage: ubuntu-latest
 
@@ -27,6 +35,11 @@ stages:
 
           - script: npx ng test --watch=false
             displayName: Tests unitarios
+
+          # Si las APIs fallan, el build sigue con el dataset del repo.
+          - script: npm run data
+            displayName: Actualizar datos de países
+            continueOnError: true
 
           - script: npx ng build
             displayName: Build de producción
