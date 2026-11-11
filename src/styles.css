@@ -97,8 +97,19 @@ h3 {
   border-top-color: var(--bs-border-color);
 }
 
-.leaflet-bar a {
+.leaflet-bar a,
+.leaflet-bar a.leaflet-disabled {
   background: var(--bs-body-bg);
   color: var(--bs-body-color);
   border-color: var(--bs-border-color);
+}
+
+.leaflet-bar a.leaflet-disabled {
+  color: var(--bs-secondary-color);
+  opacity: 0.6;
+}
+
+.leaflet-control-attribution.leaflet-control {
+  background: var(--bs-body-bg);
+  color: var(--bs-secondary-color);
 }

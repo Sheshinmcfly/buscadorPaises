@@ -31,7 +31,7 @@ describe('Favorites', () => {
 
   it('muestra el estado vacío sin favoritos', async () => {
     const fixture = await render();
-    expect(fixture.nativeElement.textContent).toContain('Todavía no tenés favoritos');
+    expect(fixture.nativeElement.textContent).toContain('Todavía no tienes favoritos');
   });
 
   it('emite los primeros 3 códigos al comparar', async () => {

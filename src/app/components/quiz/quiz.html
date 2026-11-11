@@ -17,12 +17,12 @@
             <button type="button" class="mode" [class.active]="mode() === 'flag-to-name'" (click)="mode.set('flag-to-name')">
               <i class="bi bi-flag"></i>
               <strong>Bandera → país</strong>
-              <span>Ves la bandera y elegís el nombre</span>
+              <span>Ves la bandera y eliges el nombre</span>
             </button>
             <button type="button" class="mode" [class.active]="mode() === 'name-to-flag'" (click)="mode.set('name-to-flag')">
               <i class="bi bi-fonts"></i>
               <strong>País → bandera</strong>
-              <span>Ves el nombre y elegís la bandera</span>
+              <span>Ves el nombre y eliges la bandera</span>
             </button>
           </div>
         </fieldset>
@@ -124,9 +124,9 @@
             <button type="button" class="btn btn-primary next" (click)="next()">
               {{ index() + 1 < total() ? 'Siguiente' : 'Ver resultado' }} <i class="bi bi-arrow-right"></i>
             </button>
-            <p class="hint">o presioná Enter</p>
+            <p class="hint">o presiona Enter</p>
           } @else {
-            <p class="hint">Elegí con el mouse o con las teclas 1–4</p>
+            <p class="hint">Elige con el mouse o con las teclas 1–4</p>
           }
         </div>
       </section>

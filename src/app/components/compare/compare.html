@@ -1,7 +1,7 @@
 <div class="head">
   <div>
     <h2>Comparar países</h2>
-    <p>Elegí hasta {{ slots().length }} países para verlos lado a lado.</p>
+    <p>Elige hasta {{ slots().length }} países para verlos lado a lado.</p>
   </div>
   @if (filled().length) {
     <button type="button" class="btn btn-link" (click)="state.clear()"><i class="bi bi-arrow-counterclockwise"></i> Vaciar</button>
@@ -36,7 +36,7 @@
 
 @if (filled().length === 0) {
   <div class="presets">
-    <p>O empezá con una comparación sugerida:</p>
+    <p>O empieza con una comparación sugerida:</p>
     <div class="preset-list">
       @for (p of presets; track p.label) {
         <button type="button" class="preset" (click)="state.setAll(p.codes)">{{ p.label }}</button>
