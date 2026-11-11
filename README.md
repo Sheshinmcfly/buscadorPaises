@@ -2,6 +2,8 @@
 
 Atlas interactivo de los 250 países y territorios del mundo, hecho con **Angular 22** (zoneless + Signals). Permite explorar, comparar, rankear y ubicar países en un mapa, con datos demográficos y económicos del Banco Mundial, y trae un quiz de banderas.
 
+**Demo en vivo:** https://victorious-pond-0fe11980f.6.azurestaticapps.net
+
 ![Explorar](docs/screenshots/01-explorar.png)
 
 ## Funcionalidades
@@ -61,6 +63,10 @@ npm test           # tests unitarios (Vitest)
 npm run build      # build de producción en dist/paises-app/browser
 npm run data       # regenera public/data/countries.json con datos frescos
 ```
+
+## Despliegue
+
+Publicado en **Azure Static Web Apps** (plan Free). Cada push ejecuta el pipeline de Azure DevOps definido en `azure-pipelines.yml`: instala dependencias, corre los tests y hace el build; si el push es a `main` y todo pasa, despliega la nueva versión automáticamente. Los headers de seguridad (CSP incluida) y la caché se configuran en `public/staticwebapp.config.json`.
 
 ## Estructura
 
