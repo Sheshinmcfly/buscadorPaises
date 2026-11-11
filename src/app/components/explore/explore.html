@@ -48,6 +48,7 @@
 </div>
 
 @if (results().length) {
+  <h2 class="visually-hidden">Países</h2>
   <div class="grid">
     @for (c of visible(); track c.code) {
       <app-country-card [country]="c" (select)="select.emit($event)" />

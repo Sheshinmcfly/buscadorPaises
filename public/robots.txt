@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://victorious-pond-0fe11980f.6.azurestaticapps.net/sitemap.xml

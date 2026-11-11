@@ -1,4 +1,4 @@
-<header class="app-header">
+<header class="app-header" [attr.inert]="selected() ? '' : null">
   <nav class="topbar container-xl">
     <a class="brand" href="#" (click)="$event.preventDefault(); activeTab.set('explore')">
       <i class="bi bi-globe2"></i>
@@ -59,7 +59,7 @@
   </div>
 </header>
 
-<main class="container-xl py-4">
+<main class="container-xl py-4" [attr.inert]="selected() ? '' : null">
   @if (data.error()) {
     <div class="state-box">
       <i class="bi bi-cloud-slash"></i>
@@ -113,7 +113,7 @@
   }
 }
 
-<footer class="app-footer">
+<footer class="app-footer" [attr.inert]="selected() ? '' : null">
   <div class="container-xl">
     Datos: <a href="https://github.com/mledoze/countries" target="_blank" rel="noopener">mledoze/countries</a> ·
     <a href="https://data.worldbank.org/" target="_blank" rel="noopener">Banco Mundial</a>

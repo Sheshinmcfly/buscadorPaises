@@ -91,9 +91,14 @@ export class CountryDetail {
   protected readonly hasMetric = computed(() => this.history.value().some((p) => p[this.metric()] != null));
 
   constructor() {
-    const body = inject(DOCUMENT).body;
-    body.classList.add('overflow-hidden');
-    inject(DestroyRef).onDestroy(() => body.classList.remove('overflow-hidden'));
+    const doc = inject(DOCUMENT);
+    const opener = doc.activeElement as HTMLElement | null;
+    doc.body.classList.add('overflow-hidden');
+    inject(DestroyRef).onDestroy(() => {
+      doc.body.classList.remove('overflow-hidden');
+      // Devuelve el foco a quien abrió el modal (si sigue en la página).
+      if (opener?.isConnected) opener.focus();
+    });
 
     effect(() => {
       this.country();

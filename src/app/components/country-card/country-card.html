@@ -1,12 +1,5 @@
 @let c = country();
-<article
-  class="country-card"
-  tabindex="0"
-  role="button"
-  [attr.aria-label]="'Ver detalle de ' + c.name"
-  (click)="select.emit(c)"
-  (keydown.enter)="select.emit(c)"
->
+<article class="country-card">
   <div class="flag-wrap">
     <img [src]="flag()" [alt]="'Bandera de ' + c.name" loading="lazy" decoding="async" />
   </div>
@@ -16,16 +9,20 @@
     class="fav-btn"
     [class.active]="isFav()"
     [attr.aria-pressed]="isFav()"
-    [attr.aria-label]="isFav() ? 'Quitar de favoritos' : 'Agregar a favoritos'"
-    (click)="toggleFav($event)"
+    [attr.aria-label]="isFav() ? 'Quitar ' + c.name + ' de favoritos' : 'Agregar ' + c.name + ' a favoritos'"
+    (click)="favs.toggle(c.code)"
   >
     <i class="bi" [class.bi-heart-fill]="isFav()" [class.bi-heart]="!isFav()"></i>
   </button>
 
   <div class="body">
     <span class="region">{{ c.region }}</span>
-    <h3>{{ c.name }}</h3>
-    <p class="capital"><i class="bi bi-geo-alt"></i> {{ c.capital[0] ?? 'Sin capital' }}</p>
+    <h3>
+      <button type="button" class="card-link" [attr.aria-label]="'Ver detalle de ' + c.name" (click)="select.emit(c)">
+        {{ c.name }}
+      </button>
+    </h3>
+    <p class="capital"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ c.capital[0] ?? 'Sin capital' }}</p>
 
     <dl class="mini-stats">
       <div>

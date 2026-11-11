@@ -16,9 +16,4 @@ export class CountryCard {
   protected readonly flag = computed(() => flagUrl(this.country().code2, 320));
   protected readonly isFav = computed(() => this.favs.has(this.country().code));
   protected readonly compact = formatCompact;
-
-  protected toggleFav(event: Event): void {
-    event.stopPropagation();
-    this.favs.toggle(this.country().code);
-  }
 }
