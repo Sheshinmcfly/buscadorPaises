@@ -2,7 +2,7 @@
 
 Atlas interactivo de los 250 países y territorios del mundo, hecho con **Angular 22** (zoneless + Signals). Permite explorar, comparar, rankear y ubicar países en un mapa, con datos demográficos y económicos del Banco Mundial, y trae un quiz de banderas.
 
-**Demo en vivo:** https://victorious-pond-0fe11980f.6.azurestaticapps.net
+**Aplicación en línea:** https://victorious-pond-0fe11980f.6.azurestaticapps.net
 
 ![Explorar](docs/screenshots/01-explorar.png)
 
