@@ -10,9 +10,16 @@
 > sesiones es mutuo: cada una solo alcanza lo que tiene adjunto. Por eso este aviso existe — es el
 > único canal que cruza, y hay que seguirlo a mano:
 >
+> **Mira primero si ya la tienes al lado.** Una sesión con varios repositorios adjuntos los recibe
+> como carpetas hermanas, y entonces no hay nada que clonar:
+>
 > ```
-> git clone --depth 1 https://github.com/Sheshinmcfly/red-de-conocimiento /tmp/red
+> ls ../red-de-conocimiento/projects/memory/MEMORY.md 2>/dev/null || git clone --depth 1 https://github.com/Sheshinmcfly/red-de-conocimiento /tmp/red
 > ```
+>
+> Clonar cuando ya está adjunta crea una segunda copia que se queda vieja, y peor: se puede acabar
+> escribiendo en ella. Y medido el 23-dic: **el `CLAUDE.md` de un repositorio hermano no se carga**,
+> así que este aviso solo lo ve quien trabaja *dentro* de este repositorio.
 >
 > Empezar por `/tmp/red/CLAUDE.md` (cómo se trabaja y cómo se cierra),
 > `/tmp/red/projects/memory/MEMORY.md` (el índice de todo lo que se sabe) y
